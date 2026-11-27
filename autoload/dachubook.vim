@@ -138,8 +138,14 @@ function! s:Run(mode, label, profile) abort
     let l:env = has('win32') ? 'set DACHUBOOK_ANSI=1 && ' : 'DACHUBOOK_ANSI=1 '
 
     " AsyncRun 可用就用它：不阻塞编辑器
+    "
+    " **不要加 `-cwd=`**：AsyncRun 解析选项时只取到第一个空格
+    " （`s:ExtractOpt` 用 `\S`），带空格的目录会从空格处截断，剩下的半截
+    " 文件名被当成命令执行——Windows 上就是「文件名、目录名或卷标语法不正确。」。
+    " 这里传给 CLI 的 `--entry` / `--output-dir` 都是绝对路径，工作目录不
+    " 影响结果，本来也不需要它。
     if exists(':AsyncRun')
-        execute 'AsyncRun -mode=async -cwd=' . shellescape(expand('%:p:h')) . ' ' . l:env . l:cmdline
+        execute 'AsyncRun -mode=async ' . l:env . l:cmdline
     else
         call system(l:env . l:cmdline)
         if v:shell_error == 0
