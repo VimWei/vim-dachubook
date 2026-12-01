@@ -32,8 +32,9 @@ Markdown.
 				and render the whole book, with cover and
 				table of contents.
 
-Both commands write the buffer first, create the output directory when it is
-missing, and report progress with |:echomsg|.  The optional {profile} is either
+Both commands write the buffer first when it has unsaved changes (the target
+file is what the CLI reads), create the output directory when it is missing,
+and report progress with |:echomsg|.  The optional {profile} is either
 
   - the name of a config file in the configuration directory, so that
     `cookbook` means `~/.config/dachubook/cookbook.yaml`, or

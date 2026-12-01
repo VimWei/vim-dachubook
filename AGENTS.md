@@ -34,6 +34,10 @@
   reads subprocess output in the system code page. Windows needs
   `set VAR=1 && cmd`; POSIX uses `VAR=1 cmd`.
 - Run through AsyncRun when present, otherwise a blocking `system()`.
+- Write the buffer before rendering only when `&modified`. The CLI reads the
+  file from disk, so unsaved edits need a save, but an unchanged buffer must
+  not touch the file: a `BufWritePre` hook (e.g. vim-AutoAdapt's Modified
+  timestamp) would otherwise rewrite the note on every render.
 
 ## Conventions
 - Chinese comments, English docs/README.

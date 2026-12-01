@@ -124,7 +124,12 @@ function! s:Run(mode, label, profile) abort
     if empty(a:profile) && empty(s:EnsureConfig())
         return
     endif
-    silent! write
+    " CLI 读的是磁盘文件，缓冲区有改动就必须先落盘；没有改动则不写，
+    " 免得白触发 BufWritePre 钩子——例如 vim-AutoAdapt 的 Modified 时间戳，
+    " 只是重新出一份 PDF 也会把尾部落款日期刷掉。
+    if &modified
+        silent! write
+    endif
     let l:dir = s:OutputDir()
     let l:cmdline = s:BuildArgs(a:profile, a:mode, l:dir)
     let l:which = empty(a:profile) ? '' : '（配置 ' . a:profile . '）'
